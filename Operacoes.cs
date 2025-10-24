@@ -66,11 +66,63 @@ public class Operacoes
 
     public void Alterar(Tarefa tarefa)
     {
+     string sql = @"UPDATE tarefa 
+                    SET nome = @nome,
+                        descricao = @descricao,
+                        dataCriacao = @dataCriacao,
+                        status = @status,
+                        dataExecucao = @dataExecucao
+                    WHERE id = @id"; 
 
-    }
-
-    public void Excluir(int id)
+    using (var conexao = new MySqlConnection(connectionString))
     {
+        using (var cmd = new MySqlCommand(sql, conexao))
+        {
+            // Parâmetros de atualização
+            cmd.Parameters.AddWithValue("@nome", tarefa.Nome);
+            cmd.Parameters.AddWithValue("@descricao", tarefa.Descricao);
+            cmd.Parameters.AddWithValue("@dataCriacao", tarefa.DataCriacao);
+            cmd.Parameters.AddWithValue("@status", tarefa.Status);
+            cmd.Parameters.AddWithValue("@dataExecucao", tarefa.DataExecucao);
+            cmd.Parameters.AddWithValue("@id", tarefa.Id);
 
+            try
+            {
+                conexao.Open();
+                cmd.ExecuteNonQuery(); 
+            }
+            catch (MySqlException ex)
+            {
+                Console.WriteLine($"Erro ao alterar tarefa: {ex.Message}");
+            }
+        }
     }
 }
+
+    }
+    public void Excluir(int id)
+    {
+        string sql = "DELETE FROM tarefa WHERE id = @id"; 
+
+    using (var conexao = new MySqlConnection(connectionString))
+    {
+        using (var cmd = new MySqlCommand(sql, conexao))
+        {
+            
+            cmd.Parameters.AddWithValue("@id", id);
+            
+            try
+            {
+                conexao.Open();
+                cmd.ExecuteNonQuery();
+            }
+            catch (MySqlException ex)
+            {
+                Console.WriteLine($"Erro ao excluir tarefa: {ex.Message}");
+            }
+        }
+    }
+}
+    }
+
+       
